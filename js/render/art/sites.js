@@ -477,9 +477,10 @@ export const WONDER_KINDS = {
  * maps wonder ids to motifs); `variant` only picks a fallback for an id it does not know.
  */
 export const WONDER_MOTIFS = {
-  natural: ["peak", "canyon", "forest", "desert", "geyser", "coast", "bridge", "dam", "arch", "obelisk"],
+  natural: ["peak", "canyon", "forest", "falls", "coast", "desert", "geyser", "bridge", "dam", "arch", "obelisk"],
   university: ["hall", "redhall", "spire"],
-  landmark: ["statue", "mission", "gantry", "mound", "adobe", "ballpark", "brickhall", "rotunda", "carved", "quarter", "flight", "spike", "dam", "obelisk", "arch", "memorial"],
+  landmark: ["arena", "walls", "castle", "palace", "cathedral", "basilica", "stecci", "watertower", "stonefields", "hilltown", "chapel",
+             "statue", "mission", "gantry", "mound", "adobe", "ballpark", "brickhall", "rotunda", "carved", "quarter", "flight", "spike", "dam", "obelisk", "arch", "memorial"],
 };
 export const MOTIF_LABELS = {
   peak: "Snow peak", canyon: "Canyon", forest: "Forest", desert: "Desert", geyser: "Hot springs & geysers", coast: "Coast & lighthouse",
@@ -487,8 +488,11 @@ export const MOTIF_LABELS = {
   spire: "Bell tower", statue: "Statue", mission: "Mission", gantry: "Launch tower", mound: "Earth mound", adobe: "Pueblo",
   ballpark: "Ballpark", brickhall: "Brick hall", rotunda: "Rotunda", carved: "Carved mountain", quarter: "Old quarter",
   flight: "First flight", spike: "Golden spike", memorial: "Memorial arch",
+  arena: "Roman arena", walls: "Town walls", castle: "Hill castle", palace: "Roman palace", cathedral: "Stone cathedral",
+  basilica: "Early basilica", stecci: "Medieval tombstones", watertower: "Water tower", stonefields: "Stone-walled fields",
+  hilltown: "Hill town", chapel: "Pre-Romanesque chapel", falls: "Lakes & waterfalls",
 };
-const FALLBACK = { natural: ["peak", "forest", "canyon"], university: ["hall", "redhall", "spire"], landmark: ["obelisk", "memorial", "rotunda"] };
+const FALLBACK = { natural: ["peak", "forest", "coast"], university: ["hall", "redhall", "spire"], landmark: ["walls", "castle", "chapel"] };
 
 /**
  * A wonder tile: a raised round plinth with a gold rim (the wonder "seal"), and the wonder itself on top, drawn from
@@ -1251,6 +1255,240 @@ function paintSpike(g, upx) {
   g.fillRect(0.32, -0.96, 0.03, 0.9);
 }
 
+
+// --- Croatian wonder motifs (CRO CIV): the same plinth units as above ---------------------------------------------
+
+const LIMESTONE = "#e9e0cc", LIME_DARK = "#cbbd9e", TERRACOTTA = "#c2603e", ROOF_DARK = "#8e4430";
+
+function archRow(g, x0, x1, yTop, yBot, n, col) {
+  const w = (x1 - x0) / n;
+  g.fillStyle = col;
+  for (let k = 0; k < n; k++) {
+    const cx = x0 + w * (k + 0.5), r = w * 0.3;
+    g.beginPath();
+    g.moveTo(cx - r, yBot); g.lineTo(cx - r, yTop + r); g.arc(cx, yTop + r, r, Math.PI, 0); g.lineTo(cx + r, yBot); g.closePath();
+    g.fill();
+  }
+}
+
+function crenels(g, upx, x0, x1, y, h, n, col) {
+  const w = (x1 - x0) / (n * 2 - 1);
+  for (let k = 0; k < n; k++) {
+    g.beginPath(); g.rect(x0 + k * 2 * w, y - h, w, h);
+    fillInk(g, upx, col, 0.7);
+  }
+}
+
+function roofHouses(g, upx, xs, y, w, h) {
+  for (const x of xs) {
+    g.beginPath(); g.rect(x, y - h, w, h);
+    fillInk(g, upx, LIMESTONE, 0.7);
+    poly(g, [x - 0.02, y - h, x + w / 2, y - h - w * 0.42, x + w + 0.02, y - h]);
+    fillInk(g, upx, TERRACOTTA, 0.7);
+  }
+}
+
+function paintArena(g, upx) {
+  // a Roman amphitheatre (Pula Arena): an oval wall with two rows of arches and an attic of square windows
+  g.beginPath(); g.ellipse(0, 0.06, 0.95, 0.3, 0, Math.PI, 0); g.lineTo(0.95, 0.36); g.lineTo(-0.95, 0.36); g.closePath();
+  g.fillStyle = "#b8a47e"; g.fill(); // the far wall seen across the arena
+  g.beginPath(); g.ellipse(0, 0.2, 0.7, 0.16, 0, 0, TAU); g.fillStyle = "#c9b48a"; g.fill(); // arena floor
+  g.beginPath();
+  g.moveTo(-0.95, 0.36); g.lineTo(-0.95, -0.52); g.quadraticCurveTo(0, -0.74, 0.95, -0.52); g.lineTo(0.95, 0.36); g.closePath();
+  fillInk(g, upx, LIMESTONE, 1.1);
+  archRow(g, -0.9, 0.9, -0.1, 0.36, 8, "#4c4032");
+  archRow(g, -0.9, 0.9, -0.48, -0.16, 8, "#5c4e3c");
+  g.fillStyle = "#6a5a44";
+  for (let k = 0; k < 10; k++) g.fillRect(-0.86 + k * 0.18, -0.6 + Math.abs(k - 4.5) * 0.012, 0.07, 0.06);
+  // the four stair towers
+  for (const x of [-0.94, 0.86]) { g.beginPath(); g.rect(x, -0.66, 0.1, 1.02); fillInk(g, upx, LIME_DARK, 0.8); }
+  g.fillStyle = "rgba(60,48,32,.18)"; g.fillRect(0.3, -0.6, 0.6, 0.96);
+}
+
+function paintWalls(g, upx) {
+  // a walled town on the sea (Dubrovnik, the Venetian fortresses): a curtain wall with crenels, a round tower,
+  // and terracotta roofs and a bell tower inside
+  g.beginPath(); g.rect(-1, 0.18, 2, 0.2); g.fillStyle = "#4f8fbf"; g.fill(); // sea at the foot
+  roofHouses(g, upx, [-0.6, -0.36, -0.12, 0.12, 0.36], -0.34, 0.22, 0.2);
+  g.beginPath(); g.rect(-0.04, -0.92, 0.14, 0.6); fillInk(g, upx, LIMESTONE, 0.8); // bell tower
+  poly(g, [-0.06, -0.92, 0.03, -1.12, 0.12, -0.92]); fillInk(g, upx, TERRACOTTA, 0.7);
+  g.beginPath(); g.moveTo(-0.95, 0.3); g.lineTo(-0.9, -0.3); g.lineTo(0.7, -0.3); g.lineTo(0.74, 0.3); g.closePath();
+  fillInk(g, upx, LIMESTONE, 1.1); // curtain wall with its batter
+  crenels(g, upx, -0.9, 0.68, -0.3, 0.08, 9, LIMESTONE);
+  // the round tower (Minčeta)
+  g.beginPath(); g.moveTo(0.5, 0.3); g.lineTo(0.56, -0.62); g.lineTo(0.92, -0.62); g.lineTo(0.98, 0.3); g.closePath();
+  fillInk(g, upx, LIME_DARK, 1.1);
+  crenels(g, upx, 0.54, 0.94, -0.62, 0.1, 4, LIME_DARK);
+  g.fillStyle = "#3e3428"; g.fillRect(0.72, -0.4, 0.05, 0.12); g.fillRect(-0.4, -0.1, 0.05, 0.1);
+  g.fillStyle = "rgba(60,48,32,.2)"; g.fillRect(0.76, -0.62, 0.2, 0.92);
+}
+
+function paintCastle(g, upx) {
+  // a hilltop castle (Trakošćan, Veliki Tabor): a white keep and walls with red roofs on a wooded hill
+  g.beginPath(); g.moveTo(-0.95, 0.36); g.bezierCurveTo(-0.6, -0.12, 0.6, -0.12, 0.95, 0.36); g.closePath();
+  fillInk(g, upx, "#5f8a44", 1);
+  for (const [x, y, r] of [[-0.7, 0.3, 0.12], [-0.5, 0.2, 0.14], [0.55, 0.22, 0.13], [0.74, 0.3, 0.11]]) roundTree(g, upx, x, y, r);
+  g.beginPath(); g.rect(-0.46, -0.42, 0.92, 0.44); fillInk(g, upx, "#f1ece2", 1); // palace wing
+  poly(g, [-0.5, -0.42, -0.36, -0.6, 0.36, -0.6, 0.5, -0.42]); fillInk(g, upx, TERRACOTTA, 0.9);
+  g.fillStyle = "#4a3c30";
+  for (const x of [-0.36, -0.16, 0.04, 0.24]) g.fillRect(x, -0.3, 0.07, 0.1);
+  // the round keep with a conical roof
+  g.beginPath(); g.rect(0.18, -0.86, 0.3, 0.88); fillInk(g, upx, "#f6f2ea", 1);
+  poly(g, [0.14, -0.86, 0.33, -1.24, 0.52, -0.86]); fillInk(g, upx, ROOF_DARK, 0.9);
+  g.fillStyle = "#4a3c30"; g.fillRect(0.29, -0.66, 0.07, 0.11);
+  g.beginPath(); g.rect(-0.5, -0.66, 0.2, 0.68); fillInk(g, upx, "#f6f2ea", 1); // corner tower
+  poly(g, [-0.53, -0.66, -0.4, -0.9, -0.27, -0.66]); fillInk(g, upx, TERRACOTTA, 0.9);
+}
+
+function paintPalace(g, upx) {
+  // a Roman palace court (Diocletian's Palace): the peristyle's arcade on columns, with the cathedral bell tower
+  g.beginPath(); g.rect(-0.92, -0.5, 1.84, 0.86); fillInk(g, upx, LIMESTONE, 1.1);
+  g.fillStyle = LIME_DARK; g.fillRect(-0.96, -0.56, 1.92, 0.08); // entablature
+  archRow(g, -0.86, 0.86, -0.42, 0.36, 6, "#5a4c3a");
+  g.fillStyle = "#f6efdd";
+  for (let k = 0; k <= 6; k++) g.fillRect(-0.9 + k * 0.2867, -0.4, 0.06, 0.76); // columns
+  // bell tower of St Domnius, stepping in as it rises
+  const tiers = [[-0.18, -0.56, 0.36, 0.24], [-0.16, -0.8, 0.32, 0.24], [-0.14, -1.02, 0.28, 0.22]];
+  for (const [x, y, w, h] of tiers) {
+    g.beginPath(); g.rect(x, y - h, w, h); fillInk(g, upx, LIMESTONE, 0.9);
+    g.fillStyle = "#4c4032"; g.fillRect(x + w * 0.3, y - h * 0.8, w * 0.4, h * 0.5);
+  }
+  poly(g, [-0.15, -1.24, 0, -1.44, 0.15, -1.24]); fillInk(g, upx, LIME_DARK, 0.9);
+}
+
+function paintCathedral(g, upx) {
+  // a Renaissance stone cathedral (Šibenik): a trefoil front with a rose window and a dome over the crossing
+  g.beginPath(); g.moveTo(-0.72, 0.36); g.lineTo(-0.72, -0.26);
+  g.quadraticCurveTo(-0.66, -0.52, -0.4, -0.5); g.quadraticCurveTo(-0.3, -0.84, 0, -0.86);
+  g.quadraticCurveTo(0.3, -0.84, 0.4, -0.5); g.quadraticCurveTo(0.66, -0.52, 0.72, -0.26); g.lineTo(0.72, 0.36); g.closePath();
+  fillInk(g, upx, "#ece5d6", 1.1);
+  // the dome behind the front
+  g.beginPath(); g.rect(0.36, -0.78, 0.36, 0.3); fillInk(g, upx, "#e2dac8", 0.9);
+  g.beginPath(); g.ellipse(0.54, -0.78, 0.2, 0.2, 0, Math.PI, 0); g.closePath(); fillInk(g, upx, "#d8d0bc", 0.9);
+  g.beginPath(); g.arc(0, -0.42, 0.13, 0, TAU); fillInk(g, upx, "#5e6c80", 0.8); // rose window
+  g.beginPath(); g.moveTo(-0.15, 0.36); g.lineTo(-0.15, 0.0); g.arc(0, 0.0, 0.15, Math.PI, 0); g.lineTo(0.15, 0.36); g.closePath();
+  fillInk(g, upx, "#4a3a2a", 0.9);
+  g.fillStyle = "#b8ad94";
+  for (const x of [-0.5, 0.42]) { g.beginPath(); g.moveTo(x, 0.1); g.lineTo(x, -0.12); g.arc(x + 0.04, -0.12, 0.04, Math.PI, 0); g.lineTo(x + 0.08, 0.1); g.closePath(); g.fill(); }
+  g.fillStyle = "rgba(60,48,32,.16)"; g.fillRect(0.36, -0.3, 0.36, 0.66);
+}
+
+function paintBasilica(g, upx) {
+  // an early Christian basilica (Poreč): a gabled front with a golden mosaic band, a low aisle, a square bell tower
+  g.beginPath(); g.rect(0.36, -0.98, 0.3, 1.34); fillInk(g, upx, "#ddd2bc", 1); // bell tower
+  g.fillStyle = "#4a3c30"; g.fillRect(0.45, -0.88, 0.12, 0.14);
+  poly(g, [0.33, -0.98, 0.51, -1.22, 0.69, -0.98]); fillInk(g, upx, TERRACOTTA, 0.9);
+  g.beginPath(); g.rect(-0.86, -0.12, 0.28, 0.48); fillInk(g, upx, "#e6dcc6", 0.9); // aisle
+  poly(g, [-0.88, -0.12, -0.58, -0.26, -0.58, -0.12]); fillInk(g, upx, TERRACOTTA, 0.8);
+  g.beginPath(); g.rect(-0.58, -0.44, 0.94, 0.8); fillInk(g, upx, "#eee6d4", 1.1); // nave front
+  poly(g, [-0.62, -0.44, -0.11, -0.78, 0.4, -0.44]); fillInk(g, upx, TERRACOTTA, 0.9);
+  g.fillStyle = "#d9a93a"; g.fillRect(-0.5, -0.38, 0.78, 0.14); // mosaic band
+  g.fillStyle = "#3a5a8a";
+  for (const x of [-0.42, -0.22, -0.02, 0.18]) g.fillRect(x, -0.35, 0.06, 0.08);
+  g.beginPath(); g.moveTo(-0.23, 0.36); g.lineTo(-0.23, 0.06); g.arc(-0.11, 0.06, 0.12, Math.PI, 0); g.lineTo(0.01, 0.36); g.closePath();
+  fillInk(g, upx, "#4a3a2a", 0.9);
+}
+
+function paintStecci(g, upx) {
+  // medieval tombstones (stećci): carved limestone chests and gabled blocks on a grassy slope
+  g.beginPath(); g.moveTo(-0.95, 0.36); g.bezierCurveTo(-0.4, 0.0, 0.4, 0.0, 0.95, 0.36); g.closePath();
+  fillInk(g, upx, "#9aae64", 0.9);
+  const stones = [[-0.7, 0.26, 0.34, 0.26, 0], [-0.26, 0.2, 0.36, 0.42, 1], [0.2, 0.22, 0.32, 0.3, 0], [0.56, 0.28, 0.3, 0.22, 1]];
+  for (const [x, y, w, h, gabled] of stones) {
+    g.beginPath(); g.rect(x, y - h, w, h); fillInk(g, upx, "#d7d1c2", 1);
+    g.fillStyle = "rgba(70,62,50,.25)"; g.fillRect(x + w * 0.62, y - h, w * 0.38, h);
+    if (gabled) { poly(g, [x - 0.02, y - h, x + w / 2, y - h - w * 0.36, x + w + 0.02, y - h]); fillInk(g, upx, "#c9c2b0", 1); }
+    // a carved rosette and a band of spirals
+    g.strokeStyle = "rgba(80,70,56,.6)"; g.lineWidth = Math.max(0.9 / upx, 0.02);
+    g.beginPath(); g.arc(x + w * 0.32, y - h * 0.55, Math.min(w, h) * 0.16, 0, TAU); g.stroke();
+    g.beginPath(); g.moveTo(x + 0.03, y - h * 0.18); g.lineTo(x + w - 0.03, y - h * 0.18); g.stroke();
+  }
+}
+
+function paintWaterTower(g, upx) {
+  // a concrete water tower with a bowl on top, scarred by shells, flying the Croatian flag (Vukovar)
+  g.beginPath(); g.moveTo(-0.14, 0.36); g.lineTo(-0.1, -0.6); g.lineTo(0.1, -0.6); g.lineTo(0.14, 0.36); g.closePath();
+  fillInk(g, upx, "#d4d0c8", 1.1);
+  g.beginPath(); g.moveTo(-0.12, -0.56); g.lineTo(-0.46, -0.86); g.lineTo(0.46, -0.86); g.lineTo(0.12, -0.56); g.closePath();
+  fillInk(g, upx, "#cbc6bc", 1.1);
+  g.beginPath(); g.rect(-0.46, -1.0, 0.92, 0.14); fillInk(g, upx, "#dedad2", 1);
+  g.fillStyle = "#4a4640";
+  for (const [x, y, r] of [[-0.05, -0.2, 0.035], [0.06, 0.02, 0.03], [-0.03, -0.42, 0.028], [0.2, -0.76, 0.04], [-0.24, -0.72, 0.03], [0.02, 0.2, 0.025]]) {
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  g.fillStyle = "#3a3430"; g.fillRect(-0.01, -1.4, 0.025, 0.4); // flagpole
+  const fy = -1.38, fw = 0.36, fh = 0.075;
+  for (const [k, col] of [[0, "#d0202a"], [1, "#f6f6f6"], [2, "#1d3a8e"]]) { g.fillStyle = col; g.fillRect(0.015, fy + k * fh, fw, fh); }
+  g.fillStyle = "#f6f6f6"; g.fillRect(0.13, fy + 0.03, 0.1, 0.13);
+  g.fillStyle = "#d0202a"; g.fillRect(0.13, fy + 0.03, 0.05, 0.065); g.fillRect(0.18, fy + 0.095, 0.05, 0.065);
+}
+
+function paintStoneFields(g, upx) {
+  // an ancient field system (Stari Grad Plain): long plots behind dry-stone walls, olives, vines and a stone hut
+  const rows = [[-0.95, 0.36, 0.95, 0.36, 0.7, 0.12], [-0.86, 0.12, 0.86, 0.12, 0.62, -0.08], [-0.76, -0.08, 0.76, -0.08, 0.56, -0.26]];
+  const fills = ["#a9a35a", "#c4b46a", "#8fa356"];
+  rows.forEach(([x0, y0, x1, y1, , yt], k) => {
+    poly(g, [x0, y0, x1, y1, x1 * 0.9, yt, x0 * 0.9, yt]);
+    fillInk(g, upx, fills[k], 0.8);
+    g.strokeStyle = "#e8e0cc"; g.lineWidth = Math.max(1.4 / upx, 0.04);
+    g.beginPath(); g.moveTo(x0 * 0.92, yt + 0.01); g.lineTo(x1 * 0.92, yt + 0.01);
+    for (const f of [-0.5, 0, 0.5]) { g.moveTo(f * x1, y0); g.lineTo(f * x1 * 0.9, yt); }
+    g.stroke();
+  });
+  for (const [x, y] of [[-0.55, 0.28], [-0.2, 0.3], [0.62, 0.06], [-0.6, -0.12]]) roundTree(g, upx, x, y, 0.1, "#7f8f4a");
+  g.strokeStyle = "#5a7a32"; g.lineWidth = Math.max(1 / upx, 0.03);
+  g.beginPath(); for (let k = 0; k < 6; k++) { const x = 0.05 + k * 0.08; g.moveTo(x, 0.06); g.lineTo(x, -0.04); } g.stroke();
+  g.beginPath(); g.ellipse(0.42, 0.28, 0.13, 0.07, 0, 0, TAU); fillInk(g, upx, "#d8d0bc", 0.8);
+  g.beginPath(); g.moveTo(0.3, 0.28); g.quadraticCurveTo(0.42, 0.02, 0.54, 0.28); g.closePath(); fillInk(g, upx, "#d8d0bc", 0.9); // trim (stone hut)
+}
+
+function paintHillTown(g, upx) {
+  // a walled hill town (Motovun): houses climbing a green hill inside walls, a bell tower on top
+  g.beginPath(); g.moveTo(-0.95, 0.36); g.bezierCurveTo(-0.6, -0.36, 0.6, -0.36, 0.95, 0.36); g.closePath();
+  fillInk(g, upx, "#6f9a4e", 1);
+  g.beginPath(); g.moveTo(-0.6, -0.1); g.lineTo(-0.56, -0.38); g.lineTo(0.56, -0.38); g.lineTo(0.6, -0.1); g.closePath();
+  fillInk(g, upx, LIME_DARK, 1); // town wall
+  crenels(g, upx, -0.56, 0.54, -0.38, 0.06, 8, LIME_DARK);
+  roofHouses(g, upx, [-0.48, -0.26, 0.08, 0.3], -0.38, 0.18, 0.18);
+  g.beginPath(); g.rect(-0.1, -1.02, 0.14, 0.64); fillInk(g, upx, LIMESTONE, 0.9); // bell tower
+  g.fillStyle = "#4a3c30"; g.fillRect(-0.07, -0.94, 0.08, 0.1);
+  poly(g, [-0.12, -1.02, -0.03, -1.22, 0.06, -1.02]); fillInk(g, upx, TERRACOTTA, 0.8);
+  for (const x of [-0.8, 0.78]) roundTree(g, upx, x, 0.32, 0.12);
+}
+
+function paintChapel(g, upx) {
+  // a tiny pre-Romanesque stone church (Nin, Holy Cross): a cross-shaped plan with a round drum over the middle
+  g.beginPath(); g.moveTo(-0.95, 0.36); g.lineTo(0.95, 0.36); g.lineTo(0.95, 0.24); g.lineTo(-0.95, 0.24); g.closePath();
+  g.fillStyle = "#b9ac84"; g.fill();
+  g.beginPath(); g.rect(-0.62, -0.2, 1.24, 0.5); fillInk(g, upx, "#e4dccb", 1.1); // arms
+  poly(g, [-0.66, -0.2, -0.38, -0.4, 0.38, -0.4, 0.66, -0.2]); fillInk(g, upx, "#cfc6b0", 0.9);
+  g.beginPath(); g.rect(-0.26, -0.68, 0.52, 0.5); fillInk(g, upx, "#ece5d6", 1.1); // drum
+  g.beginPath(); g.ellipse(0, -0.68, 0.28, 0.14, 0, Math.PI, 0); g.closePath(); fillInk(g, upx, "#cfc6b0", 0.9);
+  g.fillStyle = "#4a3c30";
+  g.beginPath(); g.moveTo(-0.06, 0.3); g.lineTo(-0.06, 0.08); g.arc(0, 0.08, 0.06, Math.PI, 0); g.lineTo(0.06, 0.3); g.closePath(); g.fill();
+  g.fillRect(-0.02, -0.56, 0.04, 0.1);
+  g.strokeStyle = "#5a4a36"; g.lineWidth = Math.max(1.1 / upx, 0.035);
+  g.beginPath(); g.moveTo(0, -0.82); g.lineTo(0, -1.0); g.moveTo(-0.06, -0.93); g.lineTo(0.06, -0.93); g.stroke();
+}
+
+function paintFalls(g, upx) {
+  // travertine waterfalls between turquoise lakes in a forested gorge (Plitvice, Krka)
+  g.beginPath(); g.moveTo(-0.95, 0.36); g.lineTo(-0.95, -0.5); g.quadraticCurveTo(-0.6, -0.86, -0.3, -0.62); g.lineTo(-0.3, 0.36); g.closePath();
+  fillInk(g, upx, "#5d7f46", 1);
+  g.beginPath(); g.moveTo(0.95, 0.36); g.lineTo(0.95, -0.56); g.quadraticCurveTo(0.6, -0.9, 0.32, -0.64); g.lineTo(0.32, 0.36); g.closePath();
+  fillInk(g, upx, "#557a40", 1);
+  // three stepped lakes and the falls between them
+  g.beginPath(); g.ellipse(0, -0.56, 0.36, 0.08, 0, 0, TAU); fillInk(g, upx, "#4cc0c4", 0.8);
+  g.beginPath(); g.ellipse(0, -0.12, 0.5, 0.1, 0, 0, TAU); fillInk(g, upx, "#3fb4bc", 0.8);
+  g.beginPath(); g.ellipse(0, 0.28, 0.66, 0.1, 0, 0, TAU); fillInk(g, upx, "#36a6b4", 0.8);
+  g.fillStyle = "#c9c0a4";
+  g.fillRect(-0.34, -0.5, 0.68, 0.06); g.fillRect(-0.48, -0.04, 0.96, 0.06);
+  g.fillStyle = "rgba(240,252,255,.92)";
+  for (const [x, w] of [[-0.24, 0.1], [-0.04, 0.08], [0.16, 0.1]]) g.fillRect(x, -0.46, w, 0.3);
+  for (const [x, w] of [[-0.38, 0.1], [-0.12, 0.12], [0.14, 0.09], [0.34, 0.08]]) g.fillRect(x, 0.0, w, 0.24);
+  for (const [x, y, h] of [[-0.8, -0.44, 0.3], [-0.6, -0.56, 0.26], [0.7, -0.5, 0.3], [0.52, -0.6, 0.24], [-0.82, 0.1, 0.32], [0.8, 0.12, 0.3]]) pine(g, upx, x, y, h);
+}
+
 const MOTIF_PAINT = {
   peak: paintPeak,
   canyon: paintCanyon, forest: paintForest, desert: paintDesert, geyser: paintGeyser, coast: paintCoast, bridge: paintBridge,
@@ -1264,6 +1502,9 @@ const MOTIF_PAINT = {
   statue: paintStatue, mission: paintMission, gantry: paintGantry, mound: paintMound, adobe: paintAdobe,
   ballpark: paintBallpark, brickhall: paintBrickHall, carved: paintCarved, quarter: paintQuarter, flight: paintFlight,
   spike: paintSpike,
+  arena: paintArena, walls: paintWalls, castle: paintCastle, palace: paintPalace, cathedral: paintCathedral, basilica: paintBasilica,
+  stecci: paintStecci, watertower: paintWaterTower, stonefields: paintStoneFields, hilltown: paintHillTown, chapel: paintChapel,
+  falls: paintFalls,
 };
 
 // --- plaques --------------------------------------------------------------------------------------------------------

@@ -34,7 +34,7 @@ const SHORT = {
 const OPS = { num: [">", "≥", "<", "≤", "="], text: ["=", "contains", "≠"] };
 
 // Remember the explorer's setup per viewer (a convenience; the page works without it).
-const STORE = "hrciv.advisors.explorer.v1";
+const STORE = "crociv.advisors.explorer.v1";
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; } };
 const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* private mode */ } };
 

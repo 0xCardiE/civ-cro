@@ -34,7 +34,8 @@
 //   Buildings are boxes with a lit top, a half-lit south-west face and a shaded south-east face (light from the
 //   upper left), cast shadows to the lower right (one fill, so overlaps don't darken twice), gable roofs, set-backs,
 //   crowns in the state colour, a spire on the tallest tower, windows at close zoom. The capital gets a domed
-//   capitol on a stone plaza at the head of a tree-lined mall with an obelisk, and a low skyline around it.
+//   twin-spired cathedral (after Zagreb Cathedral) on a stone plaza at the head of a tree-lined square with a fountain,
+//   and a low skyline around it.
 //
 // Every tile is painted once into an offscreen sprite keyed by (city seed, class, colour, capital, zoom bucket,
 // device scale) and blitted with drawImage afterwards; an LRU with a pixel budget bounds the memory. Close-zoom tiles
@@ -691,9 +692,6 @@ function paintCapitolGround(p, C) {
       g.lineWidth = Math.max(p.px(1), C.q * 0.12);
       g.stroke();
     }
-    // reflecting pool near the far end
-    const [rx, ry] = iso(C.mallTo - C.q * 1.6, 0);
-    fillPoly(g, foot(rx, ry, C.q * 0.9, C.q * 0.22), "rgba(110,170,210,.95)");
   }
 }
 
@@ -712,120 +710,103 @@ function capitolItems(p, C) {
       }
     }
   }
-  // the obelisk at the far end of the mall
-  const [ox, oy] = iso(C.mallTo - q * 0.4, 0);
+  // a round fountain at the far end of the square
+  const [fx, fy] = iso(C.mallTo - q * 0.7, 0);
   items.push({
-    y: oy,
+    y: fy,
     draw: () => {
-      const a = Math.max(q * 0.13, p.px(1.2)), h = q * 2.1;
-      const F = foot(ox, oy, a, a);
-      p.shadow(F, h);
-      const t = p.box(F, 0, h, P.marble, { outline: false });
-      const tip = [ox, oy - h - a * 2.4];
-      fillPoly(p.g, [t.W, t.S, tip], css(shade(P.marble, 0.05)));
-      fillPoly(p.g, [t.S, t.E, tip], css(shade(P.marble, -0.3)));
+      const g = p.g, rx = q * 0.5, ry = rx * 0.5;
+      g.beginPath();
+      g.ellipse(fx, fy, rx, ry, 0, 0, Math.PI * 2);
+      g.fillStyle = css(shade(P.plaza, -0.22));
+      g.fill();
+      g.beginPath();
+      g.ellipse(fx, fy - q * 0.04, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2);
+      g.fillStyle = "rgba(110,170,210,.95)";
+      g.fill();
+      if (p.detail >= 1) {
+        g.beginPath();
+        g.moveTo(fx, fy - q * 0.05);
+        g.lineTo(fx, fy - q * 0.45);
+        g.strokeStyle = "rgba(235,245,255,.9)";
+        g.lineWidth = Math.max(p.px(0.8), q * 0.06);
+        g.stroke();
+      }
     },
   });
-  // the capitol: a long marble block (long axis along B), a portico toward the mall, a drum and a dome
+  // the cathedral: a long stone nave with a steep slate roof and an apse, its west front to the square, and two tall
+  // neo-Gothic spires (after Zagreb Cathedral). Drawn back to front: apse, nave, then the two towers.
+  const stone = [236, 228, 210], slate = [78, 86, 98];
+  const [nx, ny] = iso(-q * 0.45, 0);
   items.push({
-    y: 0,
+    y: ny - q * 0.01,
     draw: () => {
       const g = p.g;
-      const wingH = q * 0.55;
-      const F = foot(0, 0, q * 0.95, q * 2.5);
-      p.shadow(F, q * 1.4);
-      p.box(F, 0, wingH, P.marble);
-      // centre block, a little taller
-      const Fc = foot(0, 0, q * 1.05, q * 0.95);
-      p.box(Fc, 0, wingH * 1.25, P.marble);
-      // portico on the SE face with columns
-      const Fp = foot(q * 1.25, 0, q * 0.3, q * 0.6);
-      const por = p.box(Fp, 0, wingH * 1.1, shade(P.marble, -0.02));
-      // pediment
-      const ped = [por.S, por.E, [(por.S[0] + por.E[0]) / 2, (por.S[1] + por.E[1]) / 2 - q * 0.28]];
-      fillPoly(g, ped, css(shade(P.marble, -0.12)));
+      // apse: a short half-round at the east end
+      const [axp, ayp] = iso(-q * 1.85, 0);
+      const ar = q * 0.5, aryy = ar * 0.5, ah = q * 0.8;
+      const gr = g.createLinearGradient(axp - ar, 0, axp + ar, 0);
+      gr.addColorStop(0, css(stone));
+      gr.addColorStop(1, css(shade(stone, -0.36)));
+      g.beginPath();
+      g.ellipse(axp, ayp, ar, aryy, 0, 0, Math.PI);
+      g.lineTo(axp - ar, ayp - ah);
+      g.ellipse(axp, ayp - ah, ar, aryy, 0, Math.PI, 0, true);
+      g.closePath();
+      g.fillStyle = gr;
+      g.fill();
+      g.beginPath();
+      g.moveTo(axp - ar, ayp - ah);
+      g.quadraticCurveTo(axp, ayp - ah - q * 0.55, axp + ar, ayp - ah);
+      g.ellipse(axp, ayp - ah, ar, aryy, 0, 0, Math.PI);
+      g.fillStyle = css(shade(slate, -0.1));
+      g.fill();
+      // nave with a gable roof, ridge along A
+      const F = foot(nx, ny, q * 1.35, q * 0.62);
+      p.shadow(F, q * 1.5);
+      gable(g, F, q * 0.85, q * 0.62, stone, slate, 0, p.detail >= 1 ? p.px(0.5) : 0);
       if (p.detail >= 1) {
-        const [, E, S] = Fp;
-        g.beginPath();
+        // lancet windows along the lit side
+        const [, , S, W] = F;
+        g.fillStyle = "rgba(60,64,80,.75)";
         for (let k = 1; k < 6; k++) {
           const t = k / 6;
-          const bx = S[0] + (E[0] - S[0]) * t, by = S[1] + (E[1] - S[1]) * t;
-          g.moveTo(bx, by - q * 0.05);
-          g.lineTo(bx, by - wingH * 1.0);
+          const wx = W[0] + (S[0] - W[0]) * t, wy = W[1] + (S[1] - W[1]) * t;
+          g.fillRect(wx - q * 0.04, wy - q * 0.68, q * 0.08, q * 0.38);
         }
-        g.strokeStyle = "rgba(255,255,250,.85)";
-        g.lineWidth = Math.max(p.px(0.6), q * 0.05);
-        g.stroke();
       }
-      // drum (a short cylinder) on the centre block
-      const z = wingH * 1.25;
-      const rx = q * 0.78, ry = rx * 0.5, dh = q * 0.55;
-      const cy = -z;
-      const drum = g.createLinearGradient(-rx, 0, rx, 0);
-      drum.addColorStop(0, css(shade(P.dome, 0.0)));
-      drum.addColorStop(0.45, css(shade(P.dome, -0.08)));
-      drum.addColorStop(1, css(shade(P.dome, -0.4)));
-      g.beginPath();
-      g.ellipse(0, cy, rx, ry, 0, 0, Math.PI);
-      g.lineTo(-rx, cy - dh);
-      g.ellipse(0, cy - dh, rx, ry, 0, Math.PI, 2 * Math.PI);
-      g.closePath();
-      g.fillStyle = drum;
-      g.fill();
-      g.beginPath();
-      g.ellipse(0, cy - dh, rx, ry, 0, 0, Math.PI * 2);
-      g.fillStyle = css(shade(P.dome, -0.12));
-      g.fill();
-      if (p.detail >= 1) {
-        g.beginPath();
-        for (let k = 1; k < 10; k++) {
-          const a = Math.PI - (k * Math.PI) / 10;
-          const cx = Math.cos(a) * rx;
-          g.moveTo(cx, cy + Math.sin(a) * ry - q * 0.04);
-          g.lineTo(cx, cy + Math.sin(a) * ry - dh + q * 0.04);
-        }
-        g.strokeStyle = "rgba(120,110,95,.45)";
-        g.lineWidth = Math.max(p.px(0.5), q * 0.035);
-        g.stroke();
-      }
-      // dome: a tall half-ellipse with a highlight from the upper left
-      const dy = cy - dh, dr = rx * 0.9, dhh = q * 1.05;
-      const dome = g.createRadialGradient(-dr * 0.35, dy - dhh * 0.6, dr * 0.05, 0, dy - dhh * 0.3, dr * 1.25);
-      dome.addColorStop(0, "#ffffff");
-      dome.addColorStop(0.5, css(P.dome));
-      dome.addColorStop(1, css(shade(P.dome, -0.42)));
-      g.beginPath();
-      g.ellipse(0, dy, dr, ry * 0.9, 0, 0, Math.PI);
-      g.ellipse(0, dy, dr, dhh, 0, Math.PI, 0);
-      g.closePath();
-      g.fillStyle = dome;
-      g.fill();
-      g.strokeStyle = "rgba(60,50,40,.4)";
-      g.lineWidth = p.px(0.6);
-      g.stroke();
-      if (p.detail >= 1) {
-        // ribs
-        g.beginPath();
-        for (const f of [-0.55, 0, 0.55]) {
-          g.moveTo(dr * f, dy + ry * 0.9 * Math.sqrt(1 - f * f) * 0.9);
-          g.quadraticCurveTo(dr * f * 0.95, dy - dhh * 0.7, 0, dy - dhh);
-        }
-        g.strokeStyle = "rgba(150,140,120,.45)";
-        g.lineWidth = p.px(0.5);
-        g.stroke();
-      }
-      // lantern and statue
-      const lw = Math.max(q * 0.16, p.px(1.2)), lh = q * 0.36;
-      g.fillStyle = css(shade(P.dome, -0.05));
-      g.fillRect(-lw, dy - dhh - lh, lw * 2, lh + q * 0.04);
-      g.fillStyle = css(shade(P.dome, -0.35));
-      g.fillRect(0, dy - dhh - lh, lw, lh + q * 0.04);
-      g.beginPath();
-      g.arc(0, dy - dhh - lh - lw * 0.5, lw * 0.75, 0, Math.PI * 2);
-      g.fillStyle = "#c9a45c";
-      g.fill();
     },
   });
+  for (const sv of [-0.36, 0.36]) {
+    const [tx, ty] = iso(q * 1.05, sv * q * 1.05);
+    items.push({
+      y: ty,
+      draw: () => {
+        const g = p.g;
+        const a = q * 0.22, h = q * 2.0, sh = q * 2.0;
+        const F = foot(tx, ty, a, a);
+        p.shadow(F, h + sh * 0.5);
+        const t = p.box(F, 0, h, stone);
+        // open belfry: a dark band under the spire
+        if (p.detail >= 1) {
+          fillPoly(g, [up(t.W, -q * 0.38), up(t.S, -q * 0.38), up(t.S, -q * 0.12), up(t.W, -q * 0.12)], "rgba(40,40,48,.55)");
+          fillPoly(g, [up(t.S, -q * 0.38), up(t.E, -q * 0.38), up(t.E, -q * 0.12), up(t.S, -q * 0.12)], "rgba(20,20,28,.6)");
+        }
+        // the spire: a tall slender pyramid with a cross
+        const tip = [tx, ty - h - sh];
+        fillPoly(g, [t.W, t.S, tip], css(shade(stone, -0.02)));
+        fillPoly(g, [t.S, t.E, tip], css(shade(stone, -0.38)));
+        g.beginPath();
+        g.moveTo(tip[0], tip[1]);
+        g.lineTo(tip[0], tip[1] - q * 0.22);
+        g.moveTo(tip[0] - q * 0.07, tip[1] - q * 0.15);
+        g.lineTo(tip[0] + q * 0.07, tip[1] - q * 0.15);
+        g.strokeStyle = "#c9a45c";
+        g.lineWidth = Math.max(p.px(0.7), q * 0.04);
+        g.stroke();
+      },
+    });
+  }
   return items;
 }
 
@@ -1625,7 +1606,7 @@ export function drawCityDot(ctx, x, y, R, { Rpx, s, capital = false, population 
   if (capital) drawCapitalLandmark(ctx, x, y - r * 0.05, r * 4.2, { s });
 }
 
-/** The capital marker used with dots: a small gold star (the full tile has the domed capitol instead). */
+/** The capital marker used with dots: a small gold star (the full tile has the twin-spired cathedral instead). */
 export function drawCapitalLandmark(ctx, x, y, R, { s = 1 } = {}) {
   ctx.beginPath();
   star(ctx, x, y, Math.max(R * 0.2, 3.2 / s));

@@ -37,16 +37,17 @@ export const WONDER_MOTIF_BY_ID = {
   "nhl-66000496": "adobe", "nhl-87002652": "ballpark", "nps-INDE": "brickhall", "nhl-66000826": "rotunda",
   "nps-MORU": "carved", "nhl-66000377": "quarter", "nps-WRBR": "flight", "nps-GOSP": "spike",
   // hrciv: Croatian national parks, nature parks, UNESCO sites and landmarks (ids from web/data/wonders.json)
-  "np-plitvicelake": "dam", "np-krka": "dam", "np-paklenica": "canyon", "np-risnjak": "forest", "np-northernvele": "peak",
+  "np-plitvicelake": "falls", "np-krka": "falls", "np-paklenica": "canyon", "np-risnjak": "forest", "np-northernvele": "peak",
   "np-kornati": "coast", "np-mljet": "forest", "np-brijuni": "coast",
   "pp-biokovo": "peak", "pp-velebit": "peak", "pp-dinara": "peak", "pp-medvednica": "forest", "pp-papuk": "forest",
   "pp-ucka": "peak", "pp-zumberak": "forest", "pp-telascica": "coast", "pp-lastovoislan": "coast", "pp-lakevrana": "coast",
   "pp-kopackirit": "forest", "pp-lonjskopolje": "forest",
-  "whs-diocletianspal": "quarter", "whs-oldcityofdubro1": "quarter", "whs-trogir": "quarter", "whs-euphrasianbasi": "mission",
-  "whs-sibenikcathedr": "rotunda", "whs-starigradplain": "mound", "whs-steccitombston1": "carved", "whs-steccitombston2": "carved",
-  "whs-venetianfortre1": "brickhall", "whs-venetianfortre2": "brickhall",
-  "lm-pulaarena": "rotunda", "lm-vukovarwaterto": "obelisk", "lm-trakoscancastl": "brickhall", "lm-velikitaborcas": "brickhall",
-  "lm-klisfortress": "brickhall", "lm-sibenikfortres": "brickhall", "lm-motovun": "quarter", "lm-nin": "mission",
+  "whs-diocletianspal": "palace", "whs-oldcityofdubro1": "walls", "whs-trogir": "walls", "whs-euphrasianbasi": "basilica",
+  "whs-sibenikcathedr": "cathedral", "whs-starigradplain": "stonefields", "whs-steccitombston1": "stecci", "whs-steccitombston2": "stecci",
+  "whs-venetianfortre1": "walls", "whs-venetianfortre2": "walls",
+  "lm-pulaarena": "arena", "lm-vukovarwaterto": "watertower", "lm-trakoscancastl": "castle", "lm-velikitaborcas": "castle",
+  "lm-klisfortress": "walls", "lm-sibenikfortres": "walls", "lm-motovun": "hilltown", "lm-nin": "chapel",
+  "whs-oldcityofdubro2": "walls",
 };
 // wonders.json natural sub-kinds (rules[].kinds: natural, recreation, coastal, monument) draw as natural wonders.
 export const wonderKind = (k) => (k === "coastal" || k === "recreation" || k === "monument" ? "natural" : k);
