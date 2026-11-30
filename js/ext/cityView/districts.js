@@ -18,12 +18,12 @@ const FALLBACK = {
   campus: ["y-science", "🎓"], commercial_hub: ["i-finance", "💰"], industrial_zone: ["i-manufacturing", "🏭"],
   harbor: ["i-transportation", "⚓"], theater_square: ["i-arts", "🎭"], entertainment_complex: ["i-accommodation", "🎡"],
   aerodrome: ["i-transportation", "✈️"], government_plaza: ["i-public_admin", "🏛"], encampment: [null, "⛺"],
-  aqueduct: ["i-utilities", "💧"], farm: ["i-agriculture", "🌾"],
+  aqueduct: ["i-utilities", "💧"], farm: ["i-agriculture", "🌾"], depot: ["i-transportation", "🚚"],
 };
 const SHORT = {
   campus: "Campus", commercial_hub: "Commerce", industrial_zone: "Industry", harbor: "Harbor", theater_square: "Theater",
   entertainment_complex: "Leisure", aerodrome: "Aerodrome", government_plaza: "Gov. plaza", encampment: "Encampment",
-  aqueduct: "Aqueduct", farm: "Farmland",
+  aqueduct: "Aqueduct", farm: "Farmland", depot: "Transport hub",
 };
 const TIER = { garrison: "Garrison", fortress: "Fortress" };
 
